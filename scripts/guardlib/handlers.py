@@ -4,8 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import List, Optional
 
-from .extract import iter_strings, response_text, tool_paths
-from .paths import bash_command_hits, match_protected
+from .extract import iter_strings, response_text, tool_globs, tool_paths
+from .paths import bash_command_hits, glob_could_match_protected, match_protected
 from .scan import Finding, ScanError, scan_text
 from .settings import Settings
 
@@ -103,6 +103,9 @@ def handle_pretool(event: dict, settings: Settings) -> Result:
         glob = match_protected(path, settings, cwd)
         if glob is not None:
             problems.append("file path matches protected pattern %s" % glob)
+    for pattern in tool_globs(tool_input):
+        if glob_could_match_protected(pattern, settings):
+            problems.append("glob %s could match a protected pattern" % pattern)
     if event.get("tool_name") == "Bash" and isinstance(tool_input, dict):
         command = tool_input.get("command")
         if isinstance(command, str):

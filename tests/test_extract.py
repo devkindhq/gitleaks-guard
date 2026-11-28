@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from guardlib.extract import iter_strings, response_text, tool_paths  # noqa: E402
+from guardlib.extract import iter_strings, response_text, tool_globs, tool_paths  # noqa: E402
 
 
 class ExtractTests(unittest.TestCase):
@@ -57,6 +57,16 @@ class ExtractTests(unittest.TestCase):
     def test_tool_paths_strips_file_scheme(self):
         self.assertEqual(tool_paths({"uri": "file:///w/.env"}), ["/w/.env"])
         self.assertEqual(tool_paths({"uri": "FILE:///w/.env"}), ["/w/.env"])
+
+    def test_tool_paths_percent_decoded_and_localhost(self):
+        self.assertEqual(tool_paths({"uri": "file:///tmp/%2eenv"}), ["/tmp/%2eenv", "/tmp/.env"])
+        self.assertIn("/w/.env", tool_paths({"uri": "file://localhost/w/%2Eenv"}))
+        self.assertIn("/w/.env", tool_paths({"uri": "file://LOCALHOST/w/.env"}))
+
+    def test_tool_globs_only_glob_key(self):
+        self.assertEqual(tool_globs({"pattern": "KEY", "path": "/w", "glob": "*.py"}), ["*.py"])
+        self.assertEqual(tool_globs({"glob": 5}), [])
+        self.assertEqual(tool_globs("nope"), [])  # type: ignore[arg-type]
 
     def test_tool_paths_dedupes(self):
         self.assertEqual(tool_paths({"file_path": "/a", "target_file": "/a"}), ["/a"])
