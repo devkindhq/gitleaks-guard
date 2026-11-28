@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import unittest
 from dataclasses import replace
 from unittest import mock
@@ -90,6 +91,34 @@ class PreToolHandlerTests(SecretAssertions):
     def test_pretool_nested_tool_input_scanned(self):
         ti = {"items": [{"meta": {"body": "note " + helpers.fake_db_url()}}]}
         r = handle_pretool(tool_event("mcp__x__send", ti), self.s)
+        self.assertEqual(r.exit_code, 2)
+
+    def test_pretool_symlink_to_env_blocked_using_event_cwd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.realpath(tmp)
+            with open(os.path.join(root, ".env"), "w") as fh:
+                fh.write("dummy\n")
+            os.symlink(".env", os.path.join(root, "link.txt"))
+            event = tool_event("Read", {"file_path": "link.txt"})
+            self.assertEqual(handle_pretool(event, self.s).exit_code, 0)
+            event["cwd"] = root
+            r = handle_pretool(event, self.s)
+            self.assertEqual(r.exit_code, 2)
+            self.assertIn(".env", r.stderr)
+            self.assertNotIn("link.txt", r.stderr)
+            self.assertNotIn(root, r.stderr)
+            bash = tool_event("Bash", {"command": "cat ./link.txt"})
+            bash["cwd"] = root
+            self.assertEqual(handle_pretool(bash, self.s).exit_code, 2)
+
+    def test_pretool_non_string_cwd_ignored(self):
+        event = tool_event("Read", {"file_path": "README.md"})
+        event["cwd"] = 5
+        self.assertEqual(handle_pretool(event, self.s).exit_code, 0)
+
+    def test_pretool_secret_in_dict_key_denied(self):
+        line = helpers.fake_github_token()
+        r = handle_pretool(tool_event("mcp__x__send", {line: "v"}), self.s)
         self.assertEqual(r.exit_code, 2)
 
     def test_pretool_write_to_env_blocked_by_path_guard(self):

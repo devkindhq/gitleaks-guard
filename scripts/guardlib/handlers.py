@@ -95,16 +95,19 @@ def handle_pretool(event: dict, settings: Settings) -> Result:
         return ALLOW
     tool_input = event.get("tool_input")
     problems: List[str] = []
+    cwd = event.get("cwd")
+    if not isinstance(cwd, str):
+        cwd = None
 
     for path in tool_paths(tool_input):
-        glob = match_protected(path, settings)
+        glob = match_protected(path, settings, cwd)
         if glob is not None:
             problems.append("file path matches protected pattern %s" % glob)
     if event.get("tool_name") == "Bash" and isinstance(tool_input, dict):
         command = tool_input.get("command")
         if isinstance(command, str):
-            for token in bash_command_hits(command, settings):
-                glob = match_protected(token, settings)
+            for token in bash_command_hits(command, settings, cwd):
+                glob = match_protected(token, settings, cwd)
                 problems.append("command names a path matching protected pattern %s" % glob)
 
     findings: List[Finding] = []

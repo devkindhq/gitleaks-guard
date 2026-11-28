@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from typing import Iterator
 
-PATH_KEYS = ("file_path", "path", "notebook_path")
+PATH_KEYS = ("file_path", "path", "notebook_path", "glob")
+_PATH_KEY_PARTS = ("path", "file", "uri")
+_FILE_SCHEME = "file://"
 
 
 def iter_strings(value: object) -> Iterator[str]:
-    """Yield every str value in nested containers (dict keys excluded).
+    """Yield every str in nested containers, dict keys included (key before its value).
 
     Iterative, so arbitrarily deep nesting cannot raise RecursionError.
     """
@@ -16,7 +18,9 @@ def iter_strings(value: object) -> Iterator[str]:
         if isinstance(item, str):
             yield item
         elif isinstance(item, dict):
-            stack.extend(reversed(list(item.values())))
+            for k, v in reversed(list(item.items())):
+                stack.append(v)
+                stack.append(k)
         elif isinstance(item, (list, tuple)):
             stack.extend(reversed(item))
         elif isinstance(item, (set, frozenset)):
@@ -26,7 +30,17 @@ def iter_strings(value: object) -> Iterator[str]:
 def tool_paths(tool_input: dict) -> list[str]:
     if not isinstance(tool_input, dict):
         return []
-    return [tool_input[k] for k in PATH_KEYS if isinstance(tool_input.get(k), str)]
+    out: list[str] = []
+    for key, value in tool_input.items():
+        if not isinstance(value, str) or not isinstance(key, str):
+            continue
+        lowered = key.lower()
+        if key in PATH_KEYS or any(part in lowered for part in _PATH_KEY_PARTS):
+            if value[:len(_FILE_SCHEME)].lower() == _FILE_SCHEME:
+                value = value[len(_FILE_SCHEME):]
+            if value not in out:
+                out.append(value)
+    return out
 
 
 def response_text(tool_response: object) -> str:

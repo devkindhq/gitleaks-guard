@@ -105,8 +105,12 @@ A scan fails when gitleaks is missing, times out, exits abnormally, produces an 
   - Tokens such as `--opt=.env` and `VAR=.env` are not matched.
   - The command is split on the operator characters `; | & < > ( )`, so a file name containing one of them is truncated.
   - `~otheruser/.ssh/key` is not matched by `~/.ssh/*`.
+- The Bash path guard is advisory, not a shell parser. Variable and glob expansion (`cat $F`, `cat .e*`), `--opt=.env` and `VAR=.env` are not matched, and a path built at run time cannot be seen.
+- Redaction only applies to Bash-shaped output (`stdout` and `stderr` strings). Other tool outputs only get a warning. `updatedToolOutput` for non-Bash tools was not verified, so redaction is not attempted there.
+- Protected globs are matched against the raw path and a resolved path (joined with the event `cwd` when relative, normalised, symlinks followed), so a symlink to a protected file is caught. A relative path with no `cwd` in the event is matched raw only. Hard links and bind mounts are not detected. In Bash commands, a bare-word token such as `cat link.txt` (no `/`, no leading `.` or `~`) is matched raw only, so a symlink reached that way is not caught.
+- Path candidates are top-level `tool_input` strings under the keys `file_path`, `path`, `notebook_path`, `glob`, or any key whose name contains `path`, `file` or `uri` (a `file://` prefix is stripped). Paths nested deeper are scanned for secrets but not path-matched.
 - `warn` mode also downgrades path-guard hits to warnings, not only secret findings.
-- Only a secret that sits inside one string is detected as one. A secret split across separate `tool_input` strings is not. Reported positions are relative to the joined input, which is every string value in the tool input joined by newlines.
+- Only a secret that sits inside one string is detected as one. A secret split across separate `tool_input` strings is not. Reported positions are relative to the joined input, which is every string key and value in the tool input joined by newlines.
 - With `posttool_failure=closed`, only Bash-shaped output is withheld. Other output shapes only get a warning. Any internal guard error on post-tool only warns.
 - A JSON object with no `hook_event_name` takes the failure path. Allowing it needs both `prompt_failure` and `pretool_failure` set to `open`.
 - There is no size cap on stdin before it is parsed as JSON. `max_input_megabytes` applies only to the text sent to gitleaks.
