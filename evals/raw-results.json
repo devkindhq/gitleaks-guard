@@ -1,0 +1,192 @@
+{
+  "date": "2026-11-29",
+  "positives_per_category": 5,
+  "gitleaks_version": "8.30.1",
+  "ggshield_version": "ggshield, version 1.57.0",
+  "gitleaks": {
+    "meta": {
+      "total_s": 1.899591709021479,
+      "mean_per_scan_s": 0.023158802361250286,
+      "scans": 82
+    },
+    "summary": {
+      "aws_access_key": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "aws-access-token": 5
+        }
+      },
+      "github_pat": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "github-pat": 5
+        }
+      },
+      "db_url_password": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "connection-url-password": 5
+        }
+      },
+      "generic_api_key": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "generic-api-key": 5
+        }
+      },
+      "stripe_live_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "stripe-access-token": 5
+        }
+      },
+      "slack_bot_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "slack-bot-token": 5
+        }
+      },
+      "private_key_pem": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "private-key": 5
+        }
+      },
+      "jwt_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "jwt": 5
+        }
+      },
+      "google_api_key_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "gcp-api-key": 5
+        }
+      },
+      "generic_password": {
+        "n": 5,
+        "detected": 2,
+        "types": {
+          "generic-api-key": 2
+        }
+      },
+      "npm_token_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "npm-access-token": 5
+        }
+      },
+      "sendgrid_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "sendgrid-api-token": 5
+        }
+      },
+      "negatives": {
+        "n": 22,
+        "detected": 1,
+        "types": {
+          "connection-url-password": 1
+        }
+      }
+    }
+  },
+  "ggshield": {
+    "meta": {
+      "total_s": 1.8292400422506034,
+      "returncode": 1,
+      "invocations": 1
+    },
+    "summary": {
+      "aws_access_key": {
+        "n": 5,
+        "detected": 0,
+        "types": {}
+      },
+      "github_pat": {
+        "n": 5,
+        "detected": 0,
+        "types": {}
+      },
+      "db_url_password": {
+        "n": 5,
+        "detected": 0,
+        "types": {}
+      },
+      "generic_api_key": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "Generic High Entropy Secret": 5
+        }
+      },
+      "stripe_live_shape": {
+        "n": 5,
+        "detected": 0,
+        "types": {}
+      },
+      "slack_bot_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "Slack Bot Token": 5
+        }
+      },
+      "private_key_pem": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "RSA Private Key": 5
+        }
+      },
+      "jwt_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "JSON Web Token": 5
+        }
+      },
+      "google_api_key_shape": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "Generic High Entropy Secret": 5
+        }
+      },
+      "generic_password": {
+        "n": 5,
+        "detected": 5,
+        "types": {
+          "Generic Password": 5
+        }
+      },
+      "npm_token_shape": {
+        "n": 5,
+        "detected": 0,
+        "types": {}
+      },
+      "sendgrid_shape": {
+        "n": 5,
+        "detected": 0,
+        "types": {}
+      },
+      "negatives": {
+        "n": 22,
+        "detected": 0,
+        "types": {}
+      }
+    }
+  }
+}

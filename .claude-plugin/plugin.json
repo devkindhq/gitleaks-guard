@@ -1,0 +1,123 @@
+{
+  "name": "gitleaks-guard",
+  "version": "0.1.0",
+  "description": "Blocks secrets from entering or leaving Claude Code by scanning prompts, tool input and tool output with gitleaks, and guarding credential files.",
+  "author": {
+    "name": "Devkind"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/devkindhq/gitleaks-guard",
+  "userConfig": {
+    "prompt_mode": {
+      "type": "string",
+      "title": "Prompt mode",
+      "description": "What to do when a secret is found in a submitted prompt: block, warn or off.",
+      "default": "block"
+    },
+    "pretool_mode": {
+      "type": "string",
+      "title": "Pre-tool mode",
+      "description": "What to do when a secret is found in tool input before a tool runs: block, warn or off.",
+      "default": "block"
+    },
+    "posttool_mode": {
+      "type": "string",
+      "title": "Post-tool mode",
+      "description": "What to do when a secret is found in tool output: redact, warn or off.",
+      "default": "redact"
+    },
+    "prompt_failure": {
+      "type": "string",
+      "title": "Prompt failure",
+      "description": "Behaviour when the scan itself fails on a prompt: closed (block) or open (allow).",
+      "default": "closed"
+    },
+    "pretool_failure": {
+      "type": "string",
+      "title": "Pre-tool failure",
+      "description": "Behaviour when the scan itself fails before a tool runs: closed (block) or open (allow).",
+      "default": "closed"
+    },
+    "posttool_failure": {
+      "type": "string",
+      "title": "Post-tool failure",
+      "description": "Behaviour when the scan itself fails on tool output: closed (withhold Bash output) or open (pass through with a warning).",
+      "default": "open"
+    },
+    "gitleaks_path": {
+      "type": "string",
+      "title": "Gitleaks path",
+      "description": "Path to the gitleaks binary. Leave empty to find it on PATH."
+    },
+    "config_file": {
+      "type": "string",
+      "title": "Gitleaks config file",
+      "description": "Optional path to a gitleaks config file. Leave empty to use the shipped config."
+    },
+    "enable_rules": {
+      "type": "string",
+      "title": "Enable rules",
+      "description": "Rule ids to restrict scanning to. Leave empty to use all rules.",
+      "multiple": true
+    },
+    "allow_regexes": {
+      "type": "string",
+      "title": "Allow regexes",
+      "description": "Regular expressions for matches that should never be reported.",
+      "multiple": true
+    },
+    "max_decode_depth": {
+      "type": "number",
+      "title": "Max decode depth",
+      "description": "How many layers of encoding (base64, hex, percent) gitleaks decodes.",
+      "default": 5
+    },
+    "scan_timeout_seconds": {
+      "type": "number",
+      "title": "Scan timeout (seconds)",
+      "description": "Seconds to wait for one gitleaks scan before treating it as a failure.",
+      "default": 10
+    },
+    "max_input_megabytes": {
+      "type": "number",
+      "title": "Max input (MB)",
+      "description": "Largest input scanned, in megabytes. Larger input follows the oversize_failure setting.",
+      "default": 5
+    },
+    "oversize_failure": {
+      "type": "string",
+      "title": "Oversize failure",
+      "description": "Behaviour for input over the size limit, in every event: closed (block a prompt or tool call, withhold Bash output) or open (allow with a warning).",
+      "default": "closed"
+    },
+    "protected_paths": {
+      "type": "string",
+      "title": "Protected paths",
+      "description": "Globs of files no tool may name in file_path, path or notebook_path.",
+      "multiple": true,
+      "default": [
+        ".env",
+        ".env.*",
+        "*.pem",
+        "*.key",
+        "*.p12",
+        "*.pfx",
+        "~/.ssh/*",
+        "~/.aws/credentials",
+        "*.token",
+        "auth.json"
+      ]
+    },
+    "allowlist_paths": {
+      "type": "string",
+      "title": "Allowlist paths",
+      "description": "Globs exempt from the protected paths guard.",
+      "multiple": true,
+      "default": [
+        ".env.example",
+        ".env.sample",
+        ".env.template"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+title = "gitleaks-guard"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "connection-url-password"
+description = "Credentials embedded in a connection URL (scheme://user:password@host)"
+regex = '''(?i)\b[a-z][a-z0-9+.\-]{1,30}://[^\s:/@'"]{1,100}:([^\s:/@'"]{3,200})@[^\s/'"]+'''
+secretGroup = 1
+keywords = ["://"]

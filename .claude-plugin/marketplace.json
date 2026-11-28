@@ -1,0 +1,14 @@
+{
+  "name": "devkindhq",
+  "owner": {
+    "name": "Devkind"
+  },
+  "description": "Devkind Claude Code plugins",
+  "plugins": [
+    {
+      "name": "gitleaks-guard",
+      "source": "./",
+      "description": "Blocks secrets from entering or leaving Claude Code using gitleaks."
+    }
+  ]
+}
