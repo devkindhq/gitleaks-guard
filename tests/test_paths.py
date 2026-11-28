@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from guardlib.paths import bash_command_hits, match_protected  # noqa: E402
+from guardlib.paths import bash_command_hits, glob_could_match_protected, match_protected  # noqa: E402
 from guardlib.settings import load_settings  # noqa: E402
 
 
@@ -97,16 +97,25 @@ class ResolvedPathTests(unittest.TestCase):
         self.assertEqual(bash_command_hits("cat ./rel-link.txt", self.settings, cwd=self.root), ["./rel-link.txt"])
         self.assertEqual(bash_command_hits("cat ./rel-link.txt", self.settings), [])
 
-    def test_bash_bare_words_not_resolved_against_cwd(self):
-        self.assertEqual(bash_command_hits("cat rel-link.txt", self.settings, cwd=self.root), [])
+    def test_bash_bare_symlink_token_hit_when_it_exists(self):
+        self.assertEqual(bash_command_hits("cat rel-link.txt", self.settings, cwd=self.root), ["rel-link.txt"])
+        self.assertEqual(bash_command_hits("cat rel-link.txt", self.settings), [])
+
+    def test_bash_nonexistent_bare_word_not_hit(self):
+        self.assertEqual(bash_command_hits("cat nothere.txt ls -la", self.settings, cwd=self.root), [])
 
     def test_bash_cwd_inside_protected_tree_no_overblocking(self):
         ssh = os.path.expanduser("~/.ssh")
         self.assertEqual(bash_command_hits("ls -la git status echo hi", self.settings, cwd=ssh), [])
         self.assertEqual(bash_command_hits("cat .env", self.settings, cwd=ssh), [".env"])
         self.assertEqual(bash_command_hits("cat ./key.pem", self.settings, cwd=ssh), ["./key.pem"])
-        self.assertEqual(bash_command_hits("cat id_rsa", self.settings, cwd=ssh), [])
         self.assertEqual(bash_command_hits("cat ./id_rsa", self.settings, cwd=ssh), ["./id_rsa"])
+
+    def test_glob_could_match_protected(self):
+        for glob in ("**/.e*", "*.{pem,key}", ".env*", ".ENV*", "~/.ssh/*", "**/*.pem"):
+            self.assertTrue(glob_could_match_protected(glob, self.settings), glob)
+        for glob in ("*.py", "**/*.md", "src/**/*.{js,ts}", "*", "**/*"):
+            self.assertFalse(glob_could_match_protected(glob, self.settings), glob)
 
     def test_nul_byte_does_not_raise(self):
         self.assertIsNone(match_protected("a\x00b", self.settings, cwd=self.root))

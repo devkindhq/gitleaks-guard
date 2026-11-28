@@ -85,9 +85,63 @@ def bash_command_hits(command: str, settings: Settings, cwd: Optional[str] = Non
     """Best effort: distinct tokens of a Bash command that match a protected path."""
     hits: list[str] = []
     for token in _tokens(command):
-        # Bare words (ls, git, -la) are not paths; resolving them against a cwd inside a
-        # protected tree would match every token. Only path-shaped tokens get the cwd join.
-        path_like = "/" in token or token[0] in ".~"
-        if token not in hits and match_protected(token, settings, cwd if path_like else None) is not None:
+        if token in hits:
+            continue
+        # Raw token first. Then every token is resolved against cwd, but a resolved hit only
+        # counts when the path exists, so bare words (ls, -la) in a protected cwd stay clear.
+        if match_protected(token, settings) is not None or _existing_hit(token, settings, cwd):
             hits.append(token)
     return hits
+
+
+def _existing_hit(token: str, settings: Settings, cwd: Optional[str]) -> bool:
+    full = _expand(token)
+    resolved = _resolved(full, cwd)
+    if resolved is None:
+        return False
+    try:
+        if not os.path.lexists(os.path.join(cwd, full) if cwd and not os.path.isabs(full) else full):
+            return False
+    except (ValueError, OSError):
+        return False
+    return _match_one(resolved, settings) is not None
+
+
+_BRACES = re.compile(r"\{([^{}]*)\}")
+
+
+def _expand_braces(glob: str) -> list[str]:
+    out = [glob]
+    for _ in range(8):  # bounded, simple (non-nested) groups only
+        nxt: list[str] = []
+        changed = False
+        for item in out:
+            m = _BRACES.search(item)
+            if not m:
+                nxt.append(item)
+                continue
+            changed = True
+            for alt in m.group(1).split(","):
+                nxt.append(item[:m.start()] + alt + item[m.end():])
+        out = nxt[:64]
+        if not changed:
+            break
+    return out
+
+
+def glob_could_match_protected(glob: str, settings: Settings) -> bool:
+    """Best effort: could this user glob match a protected name? Wildcard-only globs are ignored."""
+    for variant in _expand_braces(glob):
+        user = _expand(variant).casefold()
+        base = user.rsplit("/", 1)[-1]
+        if not user.strip("*/"):
+            continue
+        for protected in settings.protected_paths:
+            pat = _expand(protected).casefold()
+            if "/" in pat:
+                if fnmatch.fnmatchcase(pat, user) or fnmatch.fnmatchcase(user, pat):
+                    return True
+                continue
+            if fnmatch.fnmatchcase(pat, base) or fnmatch.fnmatchcase(base, pat):
+                return True
+    return False

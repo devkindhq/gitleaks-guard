@@ -93,6 +93,11 @@ class PreToolHandlerTests(SecretAssertions):
         r = handle_pretool(tool_event("mcp__x__send", ti), self.s)
         self.assertEqual(r.exit_code, 2)
 
+    def test_pretool_grep_glob_pattern_blocked(self):
+        blocked = handle_pretool(tool_event("Grep", {"pattern": "X", "glob": "**/.e*"}), self.s)
+        self.assertEqual(blocked.exit_code, 2)
+        self.assertEqual(handle_pretool(tool_event("Grep", {"pattern": "X", "glob": "*.py"}), self.s).exit_code, 0)
+
     def test_pretool_symlink_to_env_blocked_using_event_cwd(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = os.path.realpath(tmp)
