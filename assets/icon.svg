@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" fill="#0F172A"/>
+  <circle cx="128" cy="128" r="112" fill="#10B981"/>
+  <clipPath id="shackle-clip">
+    <rect x="0" y="0" width="256" height="142"/>
+  </clipPath>
+  <g clip-path="url(#shackle-clip)">
+    <circle cx="128" cy="98" r="38" fill="#FFFFFF"/>
+    <circle cx="128" cy="98" r="22" fill="#10B981"/>
+  </g>
+  <rect x="84" y="142" width="88" height="72" fill="#FFFFFF"/>
+  <circle cx="128" cy="166" r="8" fill="#10B981"/>
+  <rect x="123" y="166" width="10" height="18" fill="#10B981"/>
+</svg>

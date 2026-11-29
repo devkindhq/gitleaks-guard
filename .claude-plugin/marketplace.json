@@ -1,14 +1,15 @@
 {
   "name": "devkindhq",
   "owner": {
-    "name": "Devkind"
+    "name": "Devkind",
+    "url": "https://devkind.com.au"
   },
   "description": "Devkind Claude Code plugins",
   "plugins": [
     {
       "name": "gitleaks-guard",
       "source": "./",
-      "description": "Blocks secrets from entering or leaving Claude Code using gitleaks."
+      "description": "Blocks secrets from entering or leaving Claude Code by scanning prompts, tool input and tool output with gitleaks, and guarding credential files. Runs fully local: no network calls, no telemetry."
     }
   ]
 }
