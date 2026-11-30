@@ -6,6 +6,5 @@ In short: be respectful, assume good faith, keep feedback about the work, and do
 
 ## Reporting
 
-To report a conduct concern, use the private
-[security advisory form](https://github.com/devkindhq/gitleaks-guard/security/advisories/new)
-and mark it as a conduct report. Maintainers will respond and handle it confidentially.
+To report a conduct concern, email security@devkind.com.au with "Conduct" in the subject.
+Maintainers will respond and handle it confidentially.

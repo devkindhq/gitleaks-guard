@@ -27,7 +27,7 @@ All tests must pass before you open a pull request.
 - No real secrets in tests, fixtures or docs. Not even expired or revoked ones.
 - Fake secrets in tests are generated at runtime (built from parts when the test runs), so that no secret-shaped string is committed to the repository.
 - Findings must never include a secret value, only the rule id and position.
-- Keep the Limitations section of the README accurate. If a change adds or removes a known gap, update it.
+- Keep the Limitations section of `docs/SETTINGS.md` accurate. If a change adds or removes a known gap, update it.
 
 ## Pull requests
 

@@ -85,4 +85,21 @@ gitleaks-guard and GitGuardian's ggshield AI hook cover the same three Claude Co
 | When the scanner is unavailable | Closed for prompt and pre-tool by default (configurable) | Allow with a warning by default (configurable to block) |
 | Licence | MIT | MIT (CLI); detection runs on GitGuardian's service |
 
+### Detection eval
+
+A small synthetic eval ran both tools on the same fixtures: 12 secret categories x 5 runtime-generated fakes, plus 22 negatives (gitleaks 8.30.1 with this plugin's config, ggshield 1.57.0 `secret scan path`, not the AI hook). Only fake data was sent to GitGuardian.
+
+| | gitleaks | ggshield |
+|---|---|---|
+| Fake secrets detected (of 60) | 57 | 30 |
+| False positives (of 22 negatives) | 1 | 0 |
+| Latency | about 23 ms per local scan | 1.83 s for one 82-file directory scan (network) |
+
+How to read this:
+
+- The fixtures are fakes. gitleaks matches by pattern and does not validate, so it flags any well-formed fake. ggshield found nothing in the AWS, GitHub, Stripe, npm, SendGrid and database URL fakes, which probably reflects GitGuardian filtering or validating fake values (an unverified assumption). Real, live credentials may be detected where these fakes were not.
+- ggshield caught the `password = "..."` fakes that gitleaks sometimes missed (gitleaks 2 of 5, ggshield 5 of 5).
+- The corpus is small and was run once. It shows pattern detection on fake data, not real-world accuracy. The one independent study found (Basak et al., arXiv 2307.00714) did not compare these two tools head to head.
+- To reproduce, see `evals/compare.py` (needs gitleaks and an authenticated ggshield, which sends the fixtures to GitGuardian).
+
 See [`evals/RESULTS.md`](../evals/RESULTS.md) for the full detection eval, including per-category results and caveats.

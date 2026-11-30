@@ -2,21 +2,19 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities privately using GitHub private vulnerability reporting: open the repository's Security tab and choose "Report a vulnerability". Do not open a public issue for a security problem.
+Please report vulnerabilities privately by email to security@devkind.com.au. If the repository's Security tab offers "Report a vulnerability", you can use GitHub private vulnerability reporting instead. Do not open a public issue for a security problem.
 
 Include the plugin version, your Claude Code and gitleaks versions, and steps to reproduce. Do not include real secrets in your report.
 
 ## Supported versions
 
-| Version | Supported |
-| --- | --- |
-| 0.1.x | Yes |
+The latest release and the tip of `main` are supported.
 
 ## Scope
 
-In scope: a way to get a secret past the guard that the README does not list under Limitations, a crash or failure path that allows input it should block, a secret value appearing in output or messages, or a protected-path bypass.
+In scope: a way to get a secret past the guard that [`docs/SETTINGS.md`](docs/SETTINGS.md) does not list under Limitations, a crash or failure path that allows input it should block, a secret value appearing in output or messages, or a protected-path bypass.
 
-Out of scope: the known gaps documented in the README Limitations section, vulnerabilities in gitleaks itself (report those to the gitleaks project), and issues in Claude Code itself.
+Out of scope: the known gaps documented in the Limitations section of `docs/SETTINGS.md`, vulnerabilities in gitleaks itself (report those to the gitleaks project), and issues in Claude Code itself.
 
 ## Data handling
 

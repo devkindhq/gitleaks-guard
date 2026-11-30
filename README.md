@@ -1,17 +1,24 @@
+<p align="center">
+  <img src="assets/social-preview.png" alt="gitleaks-guard: stop secrets leaking through Claude Code" width="640"/>
+</p>
+
 # gitleaks-guard: stop secrets leaking through Claude Code
 
 gitleaks-guard is a Claude Code plugin that blocks secrets in prompts, tool input and tool output using [gitleaks](https://github.com/gitleaks/gitleaks). It runs locally with no network calls or telemetry, guards credential files such as `.env` and `*.pem`, and is MIT licensed.
 
+Secrets pasted into prompts or printed by tools reach the model and can end up in session transcripts. gitleaks-guard checks each prompt, tool call and tool result before that happens.
+
 ## Results
 
-In a synthetic eval, gitleaks-guard detected 57 of 60 fake secret fixtures; GitGuardian's ggshield AI hook detected 30 of the same 60, scanned with gitleaks 8.30.1 and ggshield 1.57.0 ([method and full results](evals/RESULTS.md)).
+In a small synthetic eval, gitleaks-guard detected 57 of 60 fake secrets. GitGuardian's ggshield 1.57.0 (`ggshield secret scan path`) detected 30 of the same 60. gitleaks-guard used gitleaks 8.30.1 ([method and full results](evals/RESULTS.md)).
 
 | | gitleaks-guard | ggshield |
 |---|---|---|
 | Fake secrets detected (of 60) | 57 | 30 |
+| False positives (of 22 negatives) | 1 | 0 |
 | Scanning | Local, no network | Remote, via the GitGuardian API |
 
-Caveat: the fixtures are synthetic fakes and both tools do pattern detection only, so this measures pattern coverage, not real-world accuracy.
+How to read this: the fixtures are fakes, so this measures pattern coverage, not real-world accuracy. gitleaks does not validate, so it flags any well-formed fake. ggshield found none of the AWS, GitHub, Stripe, npm, SendGrid and database URL fakes, which probably reflects GitGuardian filtering or validating fake values (an unverified assumption). ggshield caught more of the `password = "..."` fakes (5 of 5, gitleaks 2 of 5).
 
 ## Quickstart
 
@@ -34,7 +41,7 @@ All three hooks run `scripts/guard.py`. Findings report the rule id and the line
 | --- | --- |
 | UserPromptSubmit | Scans the prompt. In `block` mode, a prompt containing a secret is blocked. |
 | PreToolUse (all tools) | Checks tool input against protected paths and scans it for secrets. In `block` mode, a hit denies the tool call. |
-| PostToolUse (all tools) | Scans tool output. In `redact` mode, Bash-shaped output with a secret is replaced with a notice. |
+| PostToolUse (all tools) | Scans tool output. In `redact` mode, Bash-shaped output with a secret is replaced with a notice. Output of other tools, such as Read, reaches the model with a warning only. |
 
 The shipped gitleaks config (`config/gitleaks.toml`) extends the gitleaks default rules and adds a rule for credentials embedded in URLs, such as `scheme://user:password@host`.
 
@@ -62,7 +69,7 @@ python3 -m unittest discover -s tests
 
 ## Built by Devkind
 
-Maintained by Uzair Ahmed.
+Maintained by [Devkind](https://devkind.com.au).
 
 ## License and contributing
 
