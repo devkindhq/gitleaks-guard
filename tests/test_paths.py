@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
@@ -105,11 +106,19 @@ class ResolvedPathTests(unittest.TestCase):
         self.assertEqual(bash_command_hits("cat nothere.txt ls -la", self.settings, cwd=self.root), [])
 
     def test_bash_cwd_inside_protected_tree_no_overblocking(self):
-        ssh = os.path.expanduser("~/.ssh")
-        self.assertEqual(bash_command_hits("ls -la git status echo hi", self.settings, cwd=ssh), [])
-        self.assertEqual(bash_command_hits("cat .env", self.settings, cwd=ssh), [".env"])
-        self.assertEqual(bash_command_hits("cat ./key.pem", self.settings, cwd=ssh), ["./key.pem"])
-        self.assertEqual(bash_command_hits("cat ./id_rsa", self.settings, cwd=ssh), ["./id_rsa"])
+        # ~/.ssh/* is a protected glob, so the fixture needs a cwd that resolves under
+        # HOME/.ssh for id_rsa (no extension) to match -- a plain tempdir won't do.
+        fake_home = os.path.join(self.root, "fakehome")
+        ssh = os.path.join(fake_home, ".ssh")
+        os.makedirs(ssh)
+        for name in ("id_rsa", "key.pem", ".env"):
+            with open(os.path.join(ssh, name), "w") as fh:
+                fh.write("dummy\n")
+        with mock.patch.dict(os.environ, {"HOME": fake_home}):
+            self.assertEqual(bash_command_hits("ls -la git status echo hi", self.settings, cwd=ssh), [])
+            self.assertEqual(bash_command_hits("cat .env", self.settings, cwd=ssh), [".env"])
+            self.assertEqual(bash_command_hits("cat ./key.pem", self.settings, cwd=ssh), ["./key.pem"])
+            self.assertEqual(bash_command_hits("cat ./id_rsa", self.settings, cwd=ssh), ["./id_rsa"])
 
     def test_glob_could_match_protected(self):
         for glob in ("**/.e*", "*.{pem,key}", ".env*", ".ENV*", "~/.ssh/*", "**/*.pem"):

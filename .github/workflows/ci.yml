@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 3.9 is the python3 that macOS Command Line Tools ship. Its image is frozen after upstream EOL but still pullable.
+    container: python:${{ matrix.python-version }}-slim
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install gitleaks (pinned SHA-256)
+        run: |
+          python3 - <<'EOF'
+          import hashlib, os, sys, tarfile, urllib.request
+          version = os.environ["GITLEAKS_VERSION"]
+          name = "gitleaks_%s_linux_x64.tar.gz" % version
+          url = "https://github.com/gitleaks/gitleaks/releases/download/v%s/%s" % (version, name)
+          data = urllib.request.urlopen(url, timeout=60).read()
+          digest = hashlib.sha256(data).hexdigest()
+          if digest != os.environ["GITLEAKS_SHA256"]:
+              sys.exit("gitleaks checksum mismatch: got %s" % digest)
+          with open(name, "wb") as fh:
+              fh.write(data)
+          with tarfile.open(name) as tar:
+              member = tar.getmember("gitleaks")
+              with tar.extractfile(member) as src, open("/usr/local/bin/gitleaks", "wb") as dst:
+                  dst.write(src.read())
+          os.chmod("/usr/local/bin/gitleaks", 0o755)
+          os.remove(name)
+          EOF
+          gitleaks version
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
