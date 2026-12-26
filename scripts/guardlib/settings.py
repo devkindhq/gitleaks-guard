@@ -6,6 +6,9 @@ from dataclasses import dataclass
 from typing import Callable, Mapping
 
 PREFIX = "CLAUDE_PLUGIN_OPTION_"
+# Agent Plugins clients pass plugin settings with this prefix instead. It is
+# checked first; the CLAUDE_PLUGIN_OPTION_ prefix is the fallback.
+SPEC_PREFIX = "PLUGIN_OPTION_"
 
 PRE_MODES = ("block", "warn", "off")
 POST_MODES = ("redact", "warn", "off")
@@ -83,7 +86,14 @@ def load_settings(env: Mapping[str, str]) -> Settings:
     warnings: list[str] = []
 
     def raw(key: str) -> str:
-        return (env.get(PREFIX + key.upper()) or "").strip()
+        name = key.upper()
+        # The spec prefix wins when it is set to a non-empty value. An empty
+        # value there is treated as unset and falls through to the fallback.
+        for prefix in (SPEC_PREFIX, PREFIX):
+            v = (env.get(prefix + name) or "").strip()
+            if v:
+                return v
+        return ""
 
     def choice(key: str, allowed: tuple[str, ...], default: str) -> str:
         v = raw(key)

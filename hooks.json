@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "command": "python3",
+        "args": [
+          "${PLUGIN_ROOT}/scripts/guard.py"
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "command": "python3",
+        "args": [
+          "${PLUGIN_ROOT}/scripts/guard.py"
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "command": "python3",
+        "args": [
+          "${PLUGIN_ROOT}/scripts/guard.py"
+        ]
+      }
+    ]
+  }
+}

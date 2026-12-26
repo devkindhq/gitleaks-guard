@@ -152,6 +152,35 @@ class SettingsTests(unittest.TestCase):
         with self.assertRaises(Exception):
             load_settings({}).prompt_mode = "off"
 
+    def test_reads_spec_plugin_option_prefix(self):
+        s = load_settings({"PLUGIN_OPTION_PROMPT_MODE": "warn",
+                           "PLUGIN_OPTION_GITLEAKS_PATH": "/opt/gl",
+                           "PLUGIN_OPTION_ENABLE_RULES": "a-rule\nb-rule"})
+        self.assertEqual(s.prompt_mode, "warn")
+        self.assertEqual(s.gitleaks_path, "/opt/gl")
+        self.assertEqual(s.enable_rules, ("a-rule", "b-rule"))
+        self.assertEqual(s.warnings, ())
+
+    def test_spec_prefix_wins_over_claude_prefix(self):
+        s = load_settings({"PLUGIN_OPTION_PROMPT_MODE": "warn",
+                           "CLAUDE_PLUGIN_OPTION_PROMPT_MODE": "off",
+                           "CLAUDE_PLUGIN_OPTION_POSTTOOL_MODE": "off"})
+        self.assertEqual(s.prompt_mode, "warn")
+        # Keys only set under the fallback prefix still come through.
+        self.assertEqual(s.posttool_mode, "off")
+
+    def test_empty_spec_value_falls_back_to_claude_prefix(self):
+        s = load_settings({"PLUGIN_OPTION_PROMPT_MODE": "  ",
+                           "CLAUDE_PLUGIN_OPTION_PROMPT_MODE": "warn"})
+        self.assertEqual(s.prompt_mode, "warn")
+        self.assertEqual(s.warnings, ())
+
+    def test_invalid_spec_value_falls_back_to_default_with_warning(self):
+        s = load_settings({"PLUGIN_OPTION_PROMPT_MODE": "explode",
+                           "CLAUDE_PLUGIN_OPTION_PROMPT_MODE": "warn"})
+        self.assertEqual(s.prompt_mode, "block")
+        self.assertEqual(len(s.warnings), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
