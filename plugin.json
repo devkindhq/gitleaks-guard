@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "gitleaks-guard",
+  "displayName": "Gitleaks Guard",
+  "version": "0.2.0",
+  "description": "Blocks secrets from entering or leaving Claude Code by scanning prompts, tool input and tool output with gitleaks, and guarding credential files. Runs fully local: no network calls, no telemetry.",
+  "author": {
+    "name": "Devkind",
+    "url": "https://devkind.com.au"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/devkindhq/gitleaks-guard",
+  "repository": "https://github.com/devkindhq/gitleaks-guard",
+  "keywords": [
+    "gitleaks",
+    "secrets",
+    "secret-scanning",
+    "claude-code",
+    "claude-code-plugin",
+    "claude-code-hooks",
+    "security",
+    "pretooluse",
+    "hooks",
+    "python"
+  ]
+}

@@ -3,6 +3,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json"
+HOOKS_SCHEMA = "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json"
+EVENTS = {"UserPromptSubmit", "PreToolUse", "PostToolUse"}
 KEYS = [
     "prompt_mode", "pretool_mode", "posttool_mode",
     "prompt_failure", "pretool_failure", "posttool_failure",
@@ -51,6 +54,55 @@ class ManifestTests(unittest.TestCase):
         entries = [p for p in market["plugins"] if p["name"] == plugin["name"]]
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0]["source"], "./")
+
+    def test_root_plugin_json_has_required_spec_keys(self):
+        plugin = load("plugin.json")
+        self.assertEqual(plugin["$schema"], PLUGIN_SCHEMA)
+        self.assertEqual(plugin["name"], "gitleaks-guard")
+        claude = load(".claude-plugin/plugin.json")
+        for key in ("name", "version", "description", "license", "homepage",
+                    "repository", "keywords", "displayName"):
+            self.assertEqual(plugin[key], claude[key], key)
+        # Only keys the Agent Plugins spec allows at the top level.
+        allowed = {"$schema", "name", "displayName", "version", "description",
+                   "author", "homepage", "repository", "license",
+                   "privacyPolicyUrl", "termsOfServiceUrl", "keywords",
+                   "extensions"}
+        self.assertTrue(set(plugin) <= allowed, set(plugin) - allowed)
+
+    def test_schema_versions_match_across_spec_files(self):
+        plugin = load("plugin.json")
+        hooks = load("hooks.json")
+        claude = load(".claude-plugin/plugin.json")
+        self.assertEqual(plugin["$schema"], claude["$schema"])
+        self.assertEqual(hooks["$schema"], HOOKS_SCHEMA)
+        for schema in (plugin["$schema"], hooks["$schema"]):
+            self.assertIn("/schemas/1.1.0/", schema)
+
+    def test_root_hooks_json_is_spec_shaped(self):
+        hooks = load("hooks.json")
+        self.assertEqual(set(hooks), {"$schema", "hooks"})
+        self.assertEqual(set(hooks["hooks"]), EVENTS)
+        for event, handlers in hooks["hooks"].items():
+            self.assertEqual(len(handlers), 1, event)
+            for h in handlers:
+                # The portable handler is a closed object: command, args, extensions.
+                self.assertTrue({"command", "args"} <= set(h) <= {"command", "args", "extensions"}, event)
+                self.assertEqual(h["command"], "python3")
+                self.assertNotIn(" ", h["command"])
+                self.assertEqual(h["args"], ["${PLUGIN_ROOT}/scripts/guard.py"])
+                self.assertNotIn("CLAUDE_PLUGIN_ROOT", json.dumps(h))
+                for claude_only in ("type", "timeout", "onFailure", "matcher"):
+                    self.assertNotIn(claude_only, h, event)
+
+    def test_root_hooks_match_claude_hooks(self):
+        claude = load("hooks/hooks.json")["hooks"]
+        spec = load("hooks.json")["hooks"]
+        self.assertEqual(set(claude), set(spec))
+        for event in spec:
+            self.assertEqual(spec[event][0]["command"], claude[event][0]["hooks"][0]["command"])
+            self.assertEqual(spec[event][0]["args"][0].replace("${PLUGIN_ROOT}", "${CLAUDE_PLUGIN_ROOT}"),
+                             claude[event][0]["hooks"][0]["args"][0])
 
 
 if __name__ == "__main__":

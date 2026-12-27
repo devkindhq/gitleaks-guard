@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- Agent Plugins v1.1.0 portability layer: root `plugin.json` and a spec-shaped root `hooks.json`, so the plugin can be loaded by any Agent Plugins client from the repository root.
+- `$schema` in `.claude-plugin/plugin.json` (ignored by Claude Code at load; keeps the schema version in step with the portable files).
+- Settings are read from `PLUGIN_OPTION_` environment variables first, then `CLAUDE_PLUGIN_OPTION_` as the fallback. Names, defaults and value formats are unchanged.
+- README section "Other agents" describing the portable layer.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

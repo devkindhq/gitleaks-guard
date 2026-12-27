@@ -59,6 +59,21 @@ The defaults below block prompts and tool input that contain a secret, and redac
 
 An invalid setting value falls back to its default. A scan that fails closed blocks the prompt or tool call; see `docs/SETTINGS.md` for how each hook fails open or closed.
 
+## Other agents
+
+The repository also carries a portable plugin layer, so any Agent Plugins v1.1.0 client can load it from the repository root:
+
+- `plugin.json` is the plugin manifest.
+- `hooks.json` registers the same three hooks (`UserPromptSubmit`, `PreToolUse`, `PostToolUse`). Each one runs `python3 ${PLUGIN_ROOT}/scripts/guard.py`, with the path variable expanded by the client.
+
+The prerequisite is the same as above: gitleaks 8.x on `PATH`, or set through `gitleaks_path`, and `python3` on `PATH`.
+
+Blocking is portable because the hook uses the exit-code contract rather than a client-specific setting: the guard exits with status 2 and a reason on stderr to block a prompt or a tool call, and exits 0 otherwise. Clients that honour that contract get the same `block` behaviour; the post-tool hook never blocks and reports through its JSON output instead.
+
+Settings arrive as environment variables named `PLUGIN_OPTION_<setting>`, with the same names, defaults and value formats as the table above. The Claude Code settings namespace is read as a fallback when a `PLUGIN_OPTION_` variable is not set, so the same checkout works in both.
+
+The Claude Code layout (`.claude-plugin/` and `hooks/hooks.json`) is unchanged and still what Claude Code loads.
+
 ## Development
 
 ```
