@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import List, Optional
 
+from .compat import is_shell_tool
 from .extract import iter_strings, response_text, tool_globs, tool_paths
 from .paths import bash_command_hits, glob_could_match_protected, match_protected
 from .scan import Finding, ScanError, scan_text
@@ -106,7 +107,9 @@ def handle_pretool(event: dict, settings: Settings) -> Result:
     for pattern in tool_globs(tool_input):
         if glob_could_match_protected(pattern, settings):
             problems.append("glob %s could match a protected pattern" % pattern)
-    if event.get("tool_name") == "Bash" and isinstance(tool_input, dict):
+    # The shell tool is named differently by other harnesses (bash, shell, terminal, ...);
+    # the command-key check applies to every verified spelling.
+    if is_shell_tool(event.get("tool_name")) and isinstance(tool_input, dict):
         command = tool_input.get("command")
         if isinstance(command, str):
             for token in bash_command_hits(command, settings, cwd):

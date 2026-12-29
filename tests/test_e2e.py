@@ -74,9 +74,17 @@ class E2ETests(unittest.TestCase):
         self.assertIn("systemMessage", json.loads(p.stdout))
         self.assertNotIn("Traceback", p.stderr)
 
-    def test_e2e_unknown_event_allows(self):
+    def test_e2e_unknown_event_fails_closed(self):
+        # Changed from allow-on-unknown: an event name the guard does not recognise is
+        # no longer allowed unscanned. It follows the failure settings (closed by
+        # default), and is allowed with a warning only when both are open.
         p = run_guard(ev("SessionStart", prompt="x"))
-        self.assertEqual((p.returncode, p.stdout, p.stderr), (0, "", ""))
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("unrecognised hook event", p.stderr)
+        self.assertEqual(p.stdout, "")
+        p = run_guard(ev("SessionStart", prompt="x"), prompt_failure="open", pretool_failure="open")
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("NOT scanned", json.loads(p.stdout)["systemMessage"])
 
     def test_e2e_missing_gitleaks_path_blocks_with_fix_message(self):
         p = run_guard(ev("PreToolUse", tool_name="Bash", tool_input={"command": "ls"}),

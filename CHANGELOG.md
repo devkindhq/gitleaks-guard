@@ -9,6 +9,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `$schema` in `.claude-plugin/plugin.json` (ignored by Claude Code at load; keeps the schema version in step with the portable files).
 - Settings are read from `PLUGIN_OPTION_` environment variables first, then `CLAUDE_PLUGIN_OPTION_` as the fallback. Names, defaults and value formats are unchanged.
 - README section "Other agents" describing the portable layer.
+- Hook event names and field names from other harnesses are normalised onto the three hook events before scanning (for example `pre_tool_call`, `BeforeTool`, `preToolUse`, `toolName`/`toolArgs`, `toolResult`), and the protected-path check applies to the shell tool under every documented name. `tests/test_harness_compat.py` covers each documented stdin shape.
+
+### Changed
+- **Behaviour change:** an unrecognised `hook_event_name` used to be allowed without a scan (exit 0, no output). It now fails closed through the existing `prompt_failure` and `pretool_failure` settings: blocked with `unrecognised hook event` on stderr by default, and allowed with a warning only when both settings are `open`. A missing or non-string event name behaves the same way. A post-tool event still never blocks.
 
 ## [0.2.0] - 2026-11-29
 
