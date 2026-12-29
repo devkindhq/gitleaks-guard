@@ -65,7 +65,8 @@ A scan fails when gitleaks is missing, times out, exits abnormally, produces an 
 - `warn` mode also downgrades path-guard hits to warnings, not only secret findings.
 - Only a secret that sits inside one string is detected as one. A secret split across separate `tool_input` strings is not. Reported positions are relative to the joined input, which is every string key and value in the tool input joined by newlines.
 - With `posttool_failure=closed`, only Bash-shaped output is withheld. Other output shapes only get a warning. Any internal guard error on post-tool only warns.
-- A JSON object with no `hook_event_name` takes the failure path. Allowing it needs both `prompt_failure` and `pretool_failure` set to `open`.
+- A JSON object with no `hook_event_name` takes the failure path. Allowing it needs both `prompt_failure` and `pretool_failure` set to `open`. The same applies to an event name the guard does not recognise: it is blocked with `unrecognised hook event` unless both are `open`. Event and field names from other harnesses are normalised first, so only a spelling that is genuinely unknown reaches this path.
+- A harness that does not honour exit code 2 for an event cannot be blocked on that event, whatever the guard returns. The scan still runs and the warning or redaction is emitted on stdout; whether the host shows it is up to the host.
 - There is no size cap on stdin before it is parsed as JSON. `max_input_megabytes` applies only to the text sent to gitleaks.
 - A bare comma outside brackets inside an `allow_regexes` entry splits the entry, because Claude Code joins list settings with commas.
 - The `MultiEdit` and `NotebookEdit` tool input shapes were not verified in a live session. Paths in `file_path` and `notebook_path` are covered, and every string in the input is scanned.

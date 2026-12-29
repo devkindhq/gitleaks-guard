@@ -70,6 +70,8 @@ The prerequisite is the same as above: gitleaks 8.x on `PATH`, or set through `g
 
 Blocking is portable because the hook uses the exit-code contract rather than a client-specific setting: the guard exits with status 2 and a reason on stderr to block a prompt or a tool call, and exits 0 otherwise. Clients that honour that contract get the same `block` behaviour; the post-tool hook never blocks and reports through its JSON output instead.
 
+Other harnesses name their hook events and fields differently (for example `pre_tool_call`, `BeforeTool`, `preToolUse`, `toolName`/`toolArgs`). The guard normalises every spelling it knows about onto the three events above before scanning, reads the prompt, tool name, tool arguments and tool result under any of their documented field names, and applies the protected-path check to the shell tool under every documented name (`Bash`, `bash`, `Shell`, `terminal`, `run_shell_command`, `execute_bash`, `exec`, ...). An event name it does not recognise is no longer allowed silently: it follows the `prompt_failure` and `pretool_failure` settings, so by default it is blocked with `unrecognised hook event` on stderr, and it is allowed with a warning only when both settings are `open`. A post-tool event never blocks.
+
 Settings arrive as environment variables named `PLUGIN_OPTION_<setting>`, with the same names, defaults and value formats as the table above. The Claude Code settings namespace is read as a fallback when a `PLUGIN_OPTION_` variable is not set, so the same checkout works in both.
 
 The Claude Code layout (`.claude-plugin/` and `hooks/hooks.json`) is unchanged and still what Claude Code loads.

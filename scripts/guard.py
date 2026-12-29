@@ -56,24 +56,42 @@ def _sniff_event(text: str) -> Optional[str]:
     return m.group(1) if m and m.group(1) in (PROMPT, PRE, POST) else None
 
 
+def _unrecognised_result(reason: str, settings: object) -> Out:
+    # An event name that is still unknown after normalisation is not allowed silently.
+    # The content could be a prompt or a tool call in a vocabulary this guard has not
+    # seen, so it follows the failure settings: blocked unless both blocking events are
+    # configured open, in which case it is allowed with a loud warning.
+    mode = _failure_mode(None, settings)
+    msg = "gitleaks-guard: %s; input could not be checked." % reason
+    if mode == "closed":
+        return 2, "", msg + " The event was blocked."
+    return 0, json.dumps({"systemMessage": msg + " It was NOT scanned and was allowed."}), ""
+
+
 def _run(stdin_text: str, env: Mapping[str, str], state: dict) -> Out:
     from guardlib import handlers
+    from guardlib.compat import canonical_event, event_name, infer_event, normalise_event
     from guardlib.settings import load_settings
 
     event = json.loads(stdin_text)
     if not isinstance(event, dict):
         raise ValueError("event is not an object")
-    name = event.get("hook_event_name")
-    state["event"] = name if name in (PROMPT, PRE, POST) else None
+    raw_name = event_name(event)
+    name, _listed = normalise_event(raw_name)
+    if name is None and raw_name is None:
+        # Some harnesses (one native camelCase dialect) send no hook_event_name at all.
+        name = infer_event(event)
     if name not in (PROMPT, PRE, POST):
-        if not isinstance(name, str):
-            raise ValueError("missing hook_event_name")
-        return 0, "", ""
+        settings = load_settings(env)
+        state["settings"] = settings
+        reason = "unrecognised hook event" if isinstance(raw_name, str) else "missing hook_event_name"
+        return _unrecognised_result(reason, settings)
+    state["event"] = name
     settings = load_settings(env)
     state["settings"] = settings
     handler = {PROMPT: handlers.handle_prompt, PRE: handlers.handle_pretool,
                POST: handlers.handle_posttool}[name]
-    r = handler(event, settings)
+    r = handler(canonical_event(event), settings)
     return r.exit_code, r.stdout, r.stderr
 
 
